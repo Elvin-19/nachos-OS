@@ -74,6 +74,9 @@ Semaphore::~Semaphore() {
   delete wait_queue;
 }
 
+#define ETUDIANTS_TP
+
+#ifndef ETUDIANTS_TP
 //----------------------------------------------------------------------
 // Semaphore::P
 /*!
@@ -91,7 +94,21 @@ Semaphore::P() {
   printf("**** Warning: method Semaphore::P is not implemented yet\n");
   exit(ERROR);
 }
+#endif
 
+#ifdef ETUDIANTS_TP
+void Semaphore::P() {
+  IntStatus old_status = g_machine->interrupt->SetStatus(INTERRUPTS_OFF);
+  if (count == 0) {
+    wait_queue->Append((void *) g_current_thread);
+    g_current_thread->Sleep();
+  }
+  count--;
+  (void) g_machine->interrupt->SetStatus(old_status);
+}
+#endif
+
+#ifndef ETUDIANTS_TP
 //----------------------------------------------------------------------
 // Semaphore::V
 /*! 	Implementation of V (counter incrementation + waking up a waiting thread
@@ -106,6 +123,19 @@ Semaphore::V() {
   printf("**** Warning: method Semaphore::V is not implemented yet\n");
   exit(ERROR);
 }
+#endif
+
+#ifdef ETUDIANTS_TP
+void Semaphore::V() {
+  IntStatus old_status = g_machine->interrupt->SetStatus(INTERRUPTS_OFF);
+  count++;
+  if (!wait_queue->IsEmpty()) {
+    Thread *t = (Thread *) wait_queue->Remove();
+    g_scheduler->ReadyToRun(t);
+  }
+  (void) g_machine->interrupt->SetStatus(old_status);
+}
+#endif
 
 //----------------------------------------------------------------------
 // Lock::Lock
