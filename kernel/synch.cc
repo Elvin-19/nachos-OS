@@ -166,6 +166,7 @@ Lock::~Lock() {
   delete wait_queue;
 }
 
+#ifndef ETUDIANTS_TP
 //----------------------------------------------------------------------
 // Lock::Acquire
 /*! 	Wait until the lock become free.  Checking the
@@ -177,6 +178,13 @@ Lock::~Lock() {
 //	when it is called.
 */
 //----------------------------------------------------------------------
+void Lock::Acquire() {
+  printf("**** Warning: method Lock::Acquire is not implemented yet\n");
+  exit(ERROR);
+}
+#endif
+
+#ifdef ETUDIANTS_TP
 void
 Lock::Acquire() {
   IntStatus old_status = g_machine->interrupt->SetStatus(INTERRUPTS_OFF);
@@ -189,7 +197,9 @@ Lock::Acquire() {
   }
   (void) g_machine->interrupt->SetStatus(old_status);
 }
+#endif
 
+#ifndef ETUDIANTS_TP
 //----------------------------------------------------------------------
 // Lock::Release
 /*! 	Wake up a waiter if necessary, or release it if no thread is waiting.
@@ -201,11 +211,28 @@ Lock::Acquire() {
 //----------------------------------------------------------------------
 void
 Lock::Release() {
+  printf("**** Warning: method Lock::Release is not implemented yet\n");
+  exit(ERROR);
+}
+#endif
+
+#ifdef ETUDIANTS_TP
+void
+Lock::Release() {
   IntStatus old_status = g_machine->interrupt->SetStatus(INTERRUPTS_OFF);
   if (owner == g_current_thread) {
-    
+    if (!wait_queue->IsEmpty()) {
+      Thread *t = (Thread *) wait_queue->Remove();
+      g_scheduler->ReadyToRun(t);
+      owner = t;
+    } else {
+      owner = NULL;
+      is_free = true;
+    }
   }
+  (void) g_machine->interrupt->SetStatus(old_status);
 }
+#endif
 
 //----------------------------------------------------------------------
 // Lock::isHeldByCurrentThread
