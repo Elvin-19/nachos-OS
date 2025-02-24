@@ -34,7 +34,7 @@ Regarder le programme utilisateur `test/hello.c`, qui affiche un message sur la 
    - Le thread en cours est référencé par `currentThread`.  
 
 3. **À quoi sert la variable `g_alive` ? Quelle est la différence avec `readyList` ?**  
-   - `g_alive` suit tous les threads actifs, même ceux qui sont bloqués.  
+   - `g_alive` suit tous les threads existants, même ceux qui sont bloqués.  
    - `readyList` ne contient que les threads prêts à être exécutés.  
 
 4. **Comment se comportent les routines de gestion de listes vis-à-vis de l’allocation de mémoire ?**  
@@ -45,8 +45,7 @@ Regarder le programme utilisateur `test/hello.c`, qui affiche un message sur la 
    - Il est placé dans une file d’attente associée au sémaphore en attendant d’être réveillé.  
 
 6. **Comment éviter d’être interrompu lors de la manipulation des structures de données du noyau ?**  
-   - Désactiver les interruptions avec `Interrupt::Disable()`.  
-   - Réactiver avec `Interrupt::Enable()` après modification.  
+   - On modifie le status du processus avec SetStatus().
 
 7. **Rôle de `SwitchTo()` et des méthodes `SaveProcessorState()` / `RestoreProcessorState()` ?**  
    - `SwitchTo(Thread *nextThread)` effectue le changement de contexte.  
