@@ -643,22 +643,6 @@ ExceptionHandler(ExceptionType exceptiontype, int vaddr) {
 
     #ifdef ETUDIANTS_TP
 
-    /*
-    #define SC_P              13
-    #define SC_V              14
-    #define SC_SEM_CREATE     15
-    #define SC_SEM_DESTROY    16
-    #define SC_LOCK_CREATE    17
-    #define SC_LOCK_DESTROY   18
-    #define SC_LOCK_ACQUIRE   19
-    #define SC_LOCK_RELEASE   20
-    #define SC_COND_CREATE    21
-    #define SC_COND_DESTROY   22
-    #define SC_COND_WAIT      23
-    #define SC_COND_SIGNAL    24
-    #define SC_COND_BROADCAST 25
-    */
-
     case SC_P: {
       break;
     }
