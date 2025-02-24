@@ -179,8 +179,15 @@ Lock::~Lock() {
 //----------------------------------------------------------------------
 void
 Lock::Acquire() {
-  printf("**** Warning: method Lock::Acquire is not implemented yet\n");
-  exit(ERROR);
+  IntStatus old_status = g_machine->interrupt->SetStatus(INTERRUPTS_OFF);
+  if (!is_free && owner != g_current_thread) {
+    wait_queue->Append((void *) g_current_thread);
+    g_current_thread->Sleep();
+  } else {
+    owner = g_current_thread;
+    is_free = false;
+  }
+  (void) g_machine->interrupt->SetStatus(old_status);
 }
 
 //----------------------------------------------------------------------
@@ -194,8 +201,10 @@ Lock::Acquire() {
 //----------------------------------------------------------------------
 void
 Lock::Release() {
-  printf("**** Warning: method Lock::Release is not implemented yet\n");
-  exit(ERROR);
+  IntStatus old_status = g_machine->interrupt->SetStatus(INTERRUPTS_OFF);
+  if (owner == g_current_thread) {
+    
+  }
 }
 
 //----------------------------------------------------------------------
