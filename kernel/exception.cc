@@ -644,14 +644,46 @@ ExceptionHandler(ExceptionType exceptiontype, int vaddr) {
     #ifdef ETUDIANTS_TP
 
     case SC_P: {
+      DEBUG('e', (char *) "Sync (Semaphore): P call.\n");
+      int64_t sem = g_machine->ReadIntRegister(REG_SYSCALL_PARAM_1);
+      Semaphore *s = (Semaphore *) g_object_addrs->SearchObject(sem);
+      if (s && s->type == SEMAPHORE_TYPE) {
+        s->P();
+        g_syscall_error->SetMsg((char *) "", NO_ERROR);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, NO_ERROR);
+      } else {
+        g_syscall_error->SetMsg((char *) "", INVALID_SEMAPHORE_ID);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, ERROR);
+      }
       break;
     }
 
     case SC_V: {
+      DEBUG('e', (char *) "Sync (Semaphore): V call.\n");
+      int64_t sem = g_machine->ReadIntRegister(REG_SYSCALL_PARAM_1);
+      Semaphore *s = (Semaphore *) g_object_addrs->SearchObject(sem);
+      if (s && s->type == SEMAPHORE_TYPE) {
+        s->V();
+        g_syscall_error->SetMsg((char *) "", NO_ERROR);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, NO_ERROR);
+      } else {
+        g_syscall_error->SetMsg((char *) "", INVALID_SEMAPHORE_ID);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, ERROR);
+      }
       break;
     }
 
     case SC_SEM_CREATE: {
+      DEBUG('e', (char *) "Sync (Semaphore): Create call.\n");
+      char name[MAXSTRLEN];
+      uint64_t addr = g_machine->ReadIntRegister(REG_SYSCALL_PARAM_1);
+      int size = GetLengthParam(addr);
+      GetStringParam(addr, name, size);
+      int64_t initialCount = g_machine->ReadIntRegister(REG_SYSCALL_PARAM_2);
+      Semaphore *s = new Semaphore(name, initialCount);
+      int32_t sid = g_object_addrs->AddObject(s);
+      g_machine->WriteIntRegister(REG_RET_SYSCALL, sid);
+      g_syscall_error->SetMsg((char *) "", NO_ERROR);  
       break;
     }
 
