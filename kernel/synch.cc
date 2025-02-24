@@ -74,8 +74,6 @@ Semaphore::~Semaphore() {
   delete wait_queue;
 }
 
-#define ETUDIANTS_TP
-
 #ifndef ETUDIANTS_TP
 //----------------------------------------------------------------------
 // Semaphore::P
