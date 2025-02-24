@@ -271,6 +271,7 @@ Condition::~Condition() {
   delete wait_queue;
 }
 
+#ifndef ETUDIANTS_TP
 //----------------------------------------------------------------------
 // Condition::Wait
 /*! Block the calling thread (put it in the wait queue).
@@ -282,7 +283,19 @@ Condition::Wait() {
   printf("**** Warning: method Condition::Wait is not implemented yet\n");
   exit(ERROR);
 }
+#endif
 
+#ifdef ETUDIANTS_TP
+void
+Condition::Wait() {
+  IntStatus old_status = g_machine->interrupt->SetStatus(INTERRUPTS_OFF);
+  wait_queue->Append((void *) g_current_thread);
+  g_current_thread->Sleep();
+  (void) g_machine->interrupt->SetStatus(old_status);
+}
+#endif
+
+#ifndef ETUDIANTS_TP
 //----------------------------------------------------------------------
 // Condition::Signal
 /*! Wake up the first thread of the wait queue (if any).
@@ -294,7 +307,21 @@ Condition::Signal() {
   printf("**** Warning: method Condition::Signal is not implemented yet\n");
   exit(ERROR);
 }
+#endif
 
+#ifdef ETUDIANTS_TP
+void
+Condition::Signal() {
+  IntStatus old_status = g_machine->interrupt->SetStatus(INTERRUPTS_OFF);
+  if (!wait_queue->IsEmpty()) {
+    Thread *t = (Thread *) wait_queue->Remove();
+    g_scheduler->ReadyToRun(t);
+  }
+  (void) g_machine->interrupt->SetStatus(old_status);
+}
+#endif
+
+#ifndef ETUDIANTS_TP
 //----------------------------------------------------------------------
 // Condition::Broadcast
 /*! Wake up all threads waiting in the waitqueue of the condition
@@ -306,3 +333,16 @@ Condition::Broadcast() {
   printf("**** Warning: method Condition::Broadcast is not implemented yet\n");
   exit(ERROR);
 }
+#endif
+
+#ifdef ETUDIANTS_TP
+void
+Condition::Broadcast() {
+  IntStatus old_status = g_machine->interrupt->SetStatus(INTERRUPTS_OFF);
+  while (!wait_queue->IsEmpty()) {
+    Thread *t = (Thread *) wait_queue->Remove();
+    g_scheduler->ReadyToRun(t);
+  }
+  (void) g_machine->interrupt->SetStatus(old_status);
+}
+#endif
