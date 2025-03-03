@@ -29,9 +29,6 @@ using namespace std;
 #include "utility/list.h"
 #include "utility/objaddr.h"
 
-#define ETUDIANTS_TP
-//TODO: remove this line when you start the TP
-
 /*! Each syscall makes sure that the object that the user passes to it
  * are of the expected type, by checking the typeId field against
  * these identifiers
