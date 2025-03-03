@@ -124,15 +124,17 @@ Thread::Start(Process *owner, int64_t func, int64_t arg) {
 int
 Thread::Start(Process *owner, int64_t func, int64_t arg) {
   ASSERT(process == NULL);
+  process = owner;
 
-  owner->addrspace->StackAllocate();
+  uint64_t sp_addr = owner->addrspace->StackAllocate();
+
   int8_t *addr = AllocBoundedArray(SIMULATORSTACKSIZE);
-  if (addr == NULL) {
-    printf("Error: not enough memory for thread stack\n");
-    return ERROR;
-  }
   InitSimulatorContext(addr, SIMULATORSTACKSIZE);
-  //InitThreadContext(func, owner->addrspace->getStackPointer(), arg);
+  InitThreadContext(func, sp_addr, arg);
+
+  owner->numThreads++;
+  g_alive->Append(this);
+  g_scheduler->ReadyToRun(this);
 
   exit(ERROR);
 }
@@ -264,6 +266,8 @@ Thread::CheckOverflow() {
          STACK_FENCEPOST);
 }
 
+#ifndef ETUDIANTS_TP
+
 //----------------------------------------------------------------------
 // Thread::Finish
 /*! 	Called by static function threadStart when a thread has finished
@@ -291,6 +295,26 @@ Thread::Finish() {
   // Go to sleep
   Sleep();   // invokes SWITCH
 }
+
+#else
+
+void
+Thread::Finish() {
+
+  DEBUG('t', (char *) "Finishing thread \"%s\"\n", GetName());
+
+  IntStatus oldLevel = g_machine->interrupt->SetStatus(INTERRUPTS_OFF);
+
+  g_alive->RemoveItem(this);
+  g_thread_to_be_destroyed = this;
+
+  g_machine->interrupt->SetStatus(oldLevel);
+
+  // Go to sleep
+  Sleep();   // invokes SWITCH
+}
+
+#endif
 
 //----------------------------------------------------------------------
 // Thread::Yield
