@@ -101,6 +101,8 @@ Thread::~Thread() {
   delete[] thread_name;
 }
 
+#ifndef ETUDIANTS_TP
+
 //----------------------------------------------------------------------
 // Thread::Start
 /*!  Attach a thread to a process context (essentially an address
@@ -109,12 +111,33 @@ Thread::~Thread() {
 // \return NO_ERROR on success, an error code on error
 */
 //----------------------------------------------------------------------
+
 int
 Thread::Start(Process *owner, int64_t func, int64_t arg) {
   ASSERT(process == NULL);
   printf("**** Warning: method Thread::Start is not implemented yet\n");
   exit(ERROR);
 }
+
+#else
+
+int
+Thread::Start(Process *owner, int64_t func, int64_t arg) {
+  ASSERT(process == NULL);
+
+  owner->addrspace->StackAllocate();
+  int8_t *addr = AllocBoundedArray(SIMULATORSTACKSIZE);
+  if (addr == NULL) {
+    printf("Error: not enough memory for thread stack\n");
+    return ERROR;
+  }
+  InitSimulatorContext(addr, SIMULATORSTACKSIZE);
+  //InitThreadContext(func, owner->addrspace->getStackPointer(), arg);
+
+  exit(ERROR);
+}
+
+#endif
 
 //----------------------------------------------------------------------
 // Thread::InitThreadContext
@@ -347,6 +370,8 @@ Thread::Sleep() {
   g_scheduler->SwitchTo(nextThread);
 }
 
+#ifndef ETUDIANTS_TP
+
 //----------------------------------------------------------------------
 // Thread::SaveProcessorState
 /*!	Save the CPU state of a user program on a context switch
@@ -359,6 +384,31 @@ Thread::SaveProcessorState() {
   exit(ERROR);
 }
 
+#else
+
+void
+Thread::SaveProcessorState() {
+
+  ASSERT(this == g_current_thread)
+
+  DEBUG('t', (char *) "Saving processor state \"%s\"\n", GetName());
+
+  for (int i = 0; i < NUM_INT_REGS; i++) {
+    thread_context.int_registers[i] = g_machine->ReadIntRegister(i);
+  }
+  for (int i = 0; i < NUM_FP_REGS; i++) {
+    thread_context.float_registers[i] = g_machine->ReadFPRegister(i);
+  }
+
+  thread_context.pc = g_machine->pc;
+
+  exit(NO_ERROR);
+}
+
+#endif
+
+#ifndef ETUDIANTS_TP
+
 //----------------------------------------------------------------------
 // Thread::RestoreProcessorState
 /*!	Restore the CPU state of a user program on a context switch.
@@ -367,10 +417,33 @@ Thread::SaveProcessorState() {
 
 void
 Thread::RestoreProcessorState() {
-  printf("**** Warning: method Thread::RestoreProcessorState is not "
-         "implemented yet\n");
+  printf("**** Warning: method Thread::RestoreProcessorState is not implemented "
+         "yet\n");
   exit(ERROR);
 }
+
+#else
+
+void
+Thread::RestoreProcessorState() {
+
+  ASSERT(this == g_current_thread)
+
+  DEBUG('t', (char *) "Restoring processor state \"%s\"\n", GetName());
+
+  for (int i = 0; i < NUM_INT_REGS; i++) {
+    g_machine->WriteIntRegister(i, thread_context.int_registers[i]);
+  }
+  for (int i = 0; i < NUM_FP_REGS; i++) {
+    g_machine->WriteFPRegister(i, thread_context.float_registers[i]);
+  }
+
+  g_machine->pc = thread_context.pc;
+
+  exit(NO_ERROR);
+}
+
+#endif
 
 //----------------------------------------------------------------------
 // Thread::SaveSimulatorState
