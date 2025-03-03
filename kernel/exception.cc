@@ -704,6 +704,17 @@ ExceptionHandler(ExceptionType exceptiontype, int vaddr) {
     }
 
     case SC_LOCK_CREATE: {
+      DEBUG('e', (char *) "Sync (Lock): Create call.\n");
+      char name[MAXSTRLEN];
+      uint64_t addr = g_machine->ReadIntRegister(REG_SYSCALL_PARAM_1);
+      int size = GetLengthParam(addr);
+      GetStringParam(addr, name, size);
+
+      Lock *lock = new Lock(name);
+      int32_t sid = g_object_addrs->AddObject(lock);
+
+      g_machine->WriteIntRegister(REG_RET_SYSCALL, sid);
+      g_syscall_error->SetMsg((char *) "", NO_ERROR);
       break;
     }
 
@@ -767,18 +778,63 @@ ExceptionHandler(ExceptionType exceptiontype, int vaddr) {
     }
 
     case SC_COND_DESTROY: {
+      DEBUG('e', (char *) "Sync (Condition): Destroy call.\n");
+      int64_t cond = g_machine->ReadIntRegister(REG_SYSCALL_PARAM_1);
+      Condition *c = (Condition *) g_object_addrs->SearchObject(cond);
+      if (c && c->type == CONDITION_TYPE) {
+        g_object_addrs->RemoveObject(cond);
+        delete c;
+        g_syscall_error->SetMsg((char *) "", NO_ERROR);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, NO_ERROR);
+      } else {
+        g_syscall_error->SetMsg((char *) "", INVALID_CONDITION_ID);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, ERROR);
+      }
       break;
     }
 
     case SC_COND_WAIT: {
+      DEBUG('e', (char *) "Sync (Condition): Destroy call.\n");
+      int64_t cond = g_machine->ReadIntRegister(REG_SYSCALL_PARAM_1);
+      Condition *c = (Condition *) g_object_addrs->SearchObject(cond);
+      if (c && c->type == CONDITION_TYPE) {
+        c->Wait();
+        g_syscall_error->SetMsg((char *) "", NO_ERROR);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, NO_ERROR);
+      } else {
+        g_syscall_error->SetMsg((char *) "", INVALID_CONDITION_ID);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, ERROR);
+      }
       break;
     }
 
     case SC_COND_SIGNAL: {
+      DEBUG('e', (char *) "Sync (Condition): Destroy call.\n");
+      int64_t cond = g_machine->ReadIntRegister(REG_SYSCALL_PARAM_1);
+      Condition *c = (Condition *) g_object_addrs->SearchObject(cond);
+      if (c && c->type == CONDITION_TYPE) {
+        c->Signal();
+        g_syscall_error->SetMsg((char *) "", NO_ERROR);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, NO_ERROR);
+      } else {
+        g_syscall_error->SetMsg((char *) "", INVALID_CONDITION_ID);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, ERROR);
+      }
       break;
     }
 
     case SC_COND_BROADCAST: {
+      DEBUG('e', (char *) "Sync (Condition): Destroy call.\n");
+      int64_t cond = g_machine->ReadIntRegister(REG_SYSCALL_PARAM_1);
+      Condition *c = (Condition *) g_object_addrs->SearchObject(cond);
+      if (c && c->type == CONDITION_TYPE) {
+        c->Broadcast();
+        g_syscall_error->SetMsg((char *) "", NO_ERROR);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, NO_ERROR);
+      } else {
+        g_syscall_error->SetMsg((char *) "", INVALID_CONDITION_ID);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, ERROR);
+      }
       break;
     }
 
