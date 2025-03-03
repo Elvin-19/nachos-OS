@@ -135,8 +135,6 @@ Thread::Start(Process *owner, int64_t func, int64_t arg) {
   owner->numThreads++;
   g_alive->Append(this);
   g_scheduler->ReadyToRun(this);
-
-  exit(ERROR);
 }
 
 #endif
@@ -425,8 +423,6 @@ Thread::SaveProcessorState() {
   }
 
   thread_context.pc = g_machine->pc;
-
-  exit(NO_ERROR);
 }
 
 #endif
@@ -463,8 +459,6 @@ Thread::RestoreProcessorState() {
   }
 
   g_machine->pc = thread_context.pc;
-
-  exit(NO_ERROR);
 }
 
 #endif
