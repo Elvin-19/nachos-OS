@@ -135,6 +135,8 @@ Thread::Start(Process *owner, int64_t func, int64_t arg) {
   owner->numThreads++;
   g_alive->Append(this);
   g_scheduler->ReadyToRun(this);
+
+  return NO_ERROR;
 }
 
 #endif
@@ -306,8 +308,6 @@ Thread::Finish() {
   g_alive->RemoveItem(this);
   g_thread_to_be_destroyed = this;
 
-  g_machine->interrupt->SetStatus(oldLevel);
-
   // Go to sleep
   Sleep();   // invokes SWITCH
 }
@@ -411,8 +411,6 @@ Thread::SaveProcessorState() {
 void
 Thread::SaveProcessorState() {
 
-  ASSERT(this == g_current_thread)
-
   DEBUG('t', (char *) "Saving processor state \"%s\"\n", GetName());
 
   for (int i = 0; i < NUM_INT_REGS; i++) {
@@ -446,8 +444,6 @@ Thread::RestoreProcessorState() {
 
 void
 Thread::RestoreProcessorState() {
-
-  ASSERT(this == g_current_thread)
 
   DEBUG('t', (char *) "Restoring processor state \"%s\"\n", GetName());
 
