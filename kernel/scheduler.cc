@@ -129,7 +129,7 @@ Scheduler::SwitchTo(Thread *nextThread) {
   printf("**** Warning: thread actual deletion not implemented yet\n");
   #else
   if (g_thread_to_be_destroyed == oldThread) {
-    delete oldThread ;
+    delete oldThread;
   }
   #endif //ETUDIANTS_TP
 }
