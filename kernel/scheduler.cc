@@ -120,12 +120,18 @@ Scheduler::SwitchTo(Thread *nextThread) {
   DEBUG('t', (char *) "Now in thread \"%s\" time %llu\n",
         g_current_thread->GetName(), g_stats->getTotalTicks());
 
+  
   // If the old thread gave up the processor because it was finishing,
   // we need to delete its carcass.  Note we cannot delete the thread
   // before now (for example, in Thread::Finish()), because up to this
   // point, we were still running on the old thread's stack!
+  #ifndef ETUDIANTS_TP
   printf("**** Warning: thread actual deletion not implemented yet\n");
-
+  #else
+  if (g_thread_to_be_destroyed == oldThread) {
+    delete oldThread ;
+  }
+  #endif //ETUDIANTS_TP
 }
 
 //----------------------------------------------------------------------
