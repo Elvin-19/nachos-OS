@@ -688,6 +688,18 @@ ExceptionHandler(ExceptionType exceptiontype, int vaddr) {
     }
 
     case SC_SEM_DESTROY: {
+      DEBUG('e', (char *) "Sync (Semaphore): Destroy call.\n");
+      int64_t sem = g_machine->ReadIntRegister(REG_SYSCALL_PARAM_1);
+      Semaphore *s = (Semaphore *) g_object_addrs->SearchObject(sem);
+      if (s && s->type == SEMAPHORE_TYPE) {
+        g_object_addrs->RemoveObject(sem);
+        delete s;
+        g_syscall_error->SetMsg((char *) "", NO_ERROR);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, NO_ERROR);
+      } else {
+        g_syscall_error->SetMsg((char *) "", INVALID_SEMAPHORE_ID);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, ERROR);
+      }
       break;
     }
 
@@ -696,18 +708,61 @@ ExceptionHandler(ExceptionType exceptiontype, int vaddr) {
     }
 
     case SC_LOCK_DESTROY: {
+      DEBUG('e', (char *) "Sync (Lock): Destroy call.\n");
+      int64_t lock = g_machine->ReadIntRegister(REG_SYSCALL_PARAM_1);
+      Lock *l = (Lock *) g_object_addrs->SearchObject(lock);
+      if (l && l->type == LOCK_TYPE) {
+        g_object_addrs->RemoveObject(lock);
+        delete l;
+        g_syscall_error->SetMsg((char *) "", NO_ERROR);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, NO_ERROR);
+      } else {
+        g_syscall_error->SetMsg((char *) "", INVALID_LOCK_ID);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, ERROR);
+      }
       break;
     }
 
     case SC_LOCK_ACQUIRE: {
+      DEBUG('e', (char *) "Sync (Lock): Acquire call.\n");
+      int64_t lock = g_machine->ReadIntRegister(REG_SYSCALL_PARAM_1);
+      Lock *l = (Lock *) g_object_addrs->SearchObject(lock);
+      if (l && l->type == LOCK_TYPE) {
+        l->Acquire();
+        g_syscall_error->SetMsg((char *) "", NO_ERROR);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, NO_ERROR);
+      } else {
+        g_syscall_error->SetMsg((char *) "", INVALID_LOCK_ID);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, ERROR);
+      }
       break;
     }
 
     case SC_LOCK_RELEASE: {
+      DEBUG('e', (char *) "Sync (Lock): Release call.\n");
+      int64_t lock = g_machine->ReadIntRegister(REG_SYSCALL_PARAM_1);
+      Lock *l = (Lock *) g_object_addrs->SearchObject(lock);
+      if (l && l->type == LOCK_TYPE) {
+        l->Release();
+        g_syscall_error->SetMsg((char *) "", NO_ERROR);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, NO_ERROR);
+      } else {
+        g_syscall_error->SetMsg((char *) "", INVALID_LOCK_ID);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, ERROR);
+      }
       break;
     }
 
     case SC_COND_CREATE: {
+      DEBUG('e', (char *) "Sync (Condition): Create call.\n");
+      char name[MAXSTRLEN];
+      uint64_t addr = g_machine->ReadIntRegister(REG_SYSCALL_PARAM_1);
+      int size = GetLengthParam(addr);
+      GetStringParam(addr, name, size);
+      Condition *c = new Condition(name);
+      int32_t sid = g_object_addrs->AddObject(c);
+      g_syscall_error->SetMsg((char *) "", NO_ERROR);
+      g_machine->WriteIntRegister(REG_RET_SYSCALL, sid);
       break;
     }
 
