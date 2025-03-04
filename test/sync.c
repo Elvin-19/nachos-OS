@@ -3,9 +3,21 @@
 
 int main() {
     n_printf("--- Testing Semaphores ---\n");
-    SemId sem = SemCreate("sem", 1);
-    P(sem);
+    SemId sem = SemCreate("sem", 0);
+    t_error ret = TryP(sem);
+    if (ret == -1) {
+        n_printf("Semaphore is busy\n");
+    } else {
+        n_printf("Semaphore is free\n");
+    }
+    n_printf("Freeing semaphore\n");
     V(sem);
+    ret = TryP(sem);
+    if (ret == -1) {
+        n_printf("Semaphore is busy\n");
+    } else {
+        n_printf("Semaphore is free\n");
+    }
     SemDestroy(sem);
 
     n_printf("--- Testing Locks ---\n");

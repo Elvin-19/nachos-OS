@@ -658,6 +658,21 @@ ExceptionHandler(ExceptionType exceptiontype, int vaddr) {
       break;
     }
 
+    case SC_TRY_P: {
+      DEBUG('e', (char *) "Sync (Semaphore): TryP call.\n");
+      int64_t sem = g_machine->ReadIntRegister(REG_SYSCALL_PARAM_1);
+      Semaphore *s = (Semaphore *) g_object_addrs->SearchObject(sem);
+      if (s && s->type == SEMAPHORE_TYPE) {
+        int ret = s->TryP();
+        g_syscall_error->SetMsg((char *) "", NO_ERROR);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, ret);
+      } else {
+        g_syscall_error->SetMsg((char *) "", INVALID_SEMAPHORE_ID);
+        g_machine->WriteIntRegister(REG_RET_SYSCALL, ERROR);
+      }
+      break;
+    }
+
     case SC_V: {
       DEBUG('e', (char *) "Sync (Semaphore): V call.\n");
       int64_t sem = g_machine->ReadIntRegister(REG_SYSCALL_PARAM_1);
