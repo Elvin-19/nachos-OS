@@ -7,6 +7,7 @@ test/matmult
 test/shell
 test/sort
 test/halt
+test/sync
 
 Makefile.config
 

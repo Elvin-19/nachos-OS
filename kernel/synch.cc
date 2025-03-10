@@ -104,6 +104,17 @@ void Semaphore::P() {
   count--;
   (void) g_machine->interrupt->SetStatus(old_status);
 }
+
+int Semaphore::TryP() {
+  IntStatus old_status = g_machine->interrupt->SetStatus(INTERRUPTS_OFF);
+  if (count == 0) {
+    (void) g_machine->interrupt->SetStatus(old_status);
+    return ERROR;
+  }
+  count--;
+  (void) g_machine->interrupt->SetStatus(old_status);
+  return NO_ERROR;
+}
 #endif
 
 #ifndef ETUDIANTS_TP

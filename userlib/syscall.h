@@ -72,6 +72,13 @@
 #define SC_SYS_TIME       32
 #define SC_MMAP           33
 #define SC_DEBUG          34
+#define SC_TRY_P          35
+
+#ifdef ETUDIANTS_TP
+
+#define SC_TRY_P          35
+
+#endif
 
 #ifndef IN_ASM
 
@@ -209,6 +216,13 @@ t_error SemDestroy(SemId sema);
 
 /* Do the operation P() on the semaphore sema */
 t_error P(SemId sema);
+
+#ifdef ETUDIANTS_TP
+
+/* Do the operation TryP() on the semaphore sema */
+t_error TryP(SemId sema);
+
+#endif
 
 /* Do the operation V() on the semaphore sema */
 t_error V(SemId sema);

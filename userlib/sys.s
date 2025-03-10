@@ -192,6 +192,14 @@ P:
 	jr ra
 	
 	
+	.globl TryP
+	.type	__TryP, @function
+TryP:
+	addi a7,zero,SC_TRY_P
+	ecall
+	jr ra
+
+
 	.globl V
 	.type	__V, @function
 V:	
@@ -199,6 +207,7 @@ V:
 	ecall
 	jr ra
 	
+
 	.globl SemCreate
 	.type	__SemCreate, @function
 SemCreate:	

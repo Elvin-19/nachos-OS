@@ -60,6 +60,7 @@ public:
   char *getName() { return semaphore_name; }
 
   void P();   // these are the only operations on a semaphore
+  int TryP();
   void V();   // they are both *atomic*
 
 private:

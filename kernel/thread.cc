@@ -303,7 +303,7 @@ Thread::Finish() {
 
   DEBUG('t', (char *) "Finishing thread \"%s\"\n", GetName());
 
-  IntStatus oldLevel = g_machine->interrupt->SetStatus(INTERRUPTS_OFF);
+  g_machine->interrupt->SetStatus(INTERRUPTS_OFF);
 
   g_alive->RemoveItem(this);
   g_thread_to_be_destroyed = this;
