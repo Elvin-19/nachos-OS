@@ -1,6 +1,10 @@
 #include "userlib/libnachos.h"
 #include "userlib/syscall.h"
 
+#ifndef ETUDIANTS_TP
+int main(){}
+#else
+
 int main() {
     n_printf("--- Testing Semaphores ---\n");
     SemId sem = SemCreate("sem", 0);
@@ -33,3 +37,5 @@ int main() {
 
     return 0;
 }
+
+#endif //ETUDIANTS_TP
