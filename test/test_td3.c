@@ -16,7 +16,8 @@ void producteur(){
     int i_plein = -1;
     while(i_plein < 20){
         P(semProd);
-        ressource_grave_importante[++i_plein%N] = i_plein;
+        i_plein ++;
+        ressource_grave_importante[i_plein%N] = i_plein;
         V(semCons);
     }
 }
@@ -36,8 +37,12 @@ void consommateur(){
 int main() {
     semProd = SemCreate("semProd", N);
     semCons = SemCreate("semCons", 0);
-    ThreadId thread_producteur = threadCreate("sort", producteur);
-    ThreadId thread_consommateur = threadCreate("sort", consommateur);
+    threadCreate("prod", producteur);
+    consommateur();
+    
+    SemDestroy(semProd);
+    SemDestroy(semCons);
+    
 }
 
 
