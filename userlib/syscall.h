@@ -217,8 +217,12 @@ t_error SemDestroy(SemId sema);
 /* Do the operation P() on the semaphore sema */
 t_error P(SemId sema);
 
+#ifdef ETUDIANTS_TP
+
 /* Do the operation TryP() on the semaphore sema */
 t_error TryP(SemId sema);
+
+#endif
 
 /* Do the operation V() on the semaphore sema */
 t_error V(SemId sema);
