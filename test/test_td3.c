@@ -31,9 +31,8 @@ void consommateur(){
         V(semProd);
         n_printf("info = %d, i_tab = %d\n", info, i_plein%N);
     }
-    
-
 }
+
 int main() {
     semProd = SemCreate("semProd", N);
     semCons = SemCreate("semCons", 0);
