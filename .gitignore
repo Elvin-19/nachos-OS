@@ -10,8 +10,6 @@ test/halt
 test/sync
 test/test_td3
 
-Makefile.config
-
 DISK
 SWAPDISK
 
