@@ -12,9 +12,9 @@ int ressource_grave_importante[N] = {0};
 SemId semProd ;
 SemId semCons ;
 
-void producteur(){
+void producteur() {
     int i_plein = -1;
-    while(i_plein < 20){
+    while(i_plein < 20) {
         P(semProd);
         i_plein ++;
         ressource_grave_importante[i_plein%N] = i_plein;
@@ -22,10 +22,10 @@ void producteur(){
     }
 }
 
-void consommateur(){
+void consommateur() {
     int i_plein = -1;
     int info;
-    while(i_plein < 20){
+    while(i_plein < 20) {
         P(semCons);
         info = ressource_grave_importante[++i_plein%N];
         V(semProd);
@@ -41,7 +41,6 @@ int main() {
     
     SemDestroy(semProd);
     SemDestroy(semCons);
-    
 }
 
 
