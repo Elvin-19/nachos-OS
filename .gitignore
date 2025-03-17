@@ -16,3 +16,5 @@ SWAPDISK
 nachos
 
 .vscode/
+
+Makefile.config
