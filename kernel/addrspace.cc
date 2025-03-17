@@ -167,6 +167,8 @@ AddrSpace::AddrSpace(OpenFile *exec_file, Process *p, uint64_t *err) {
         translationTable->clearBitWriteAllowed(virt_page);
       translationTable->clearBitIo(virt_page);
 
+      #ifndef ETUDIANTS_TP
+
       // Get a page in physical memory, halt of there is not sufficient space
       int pp = g_physical_mem_manager->FindFreePage();
       if (pp == INVALID_PAGE) {
@@ -209,6 +211,13 @@ AddrSpace::AddrSpace(OpenFile *exec_file, Process *p, uint64_t *err) {
       translationTable->setBitValid(virt_page);
 
       /* End of code without demand paging */
+
+      # else
+
+      translationTable->setAddrDisk(virt_page, elff.getShOffset(i) + pgdisk * g_cfg->PageSize);
+      translationTable->clearBitValid(virt_page);
+
+      #endif
     }
   }
 
@@ -289,6 +298,9 @@ AddrSpace::StackAllocate(void) {
         (stackBasePage + numPages) * g_cfg->PageSize);
 
   for (int i = stackBasePage; i < (stackBasePage + numPages); i++) {
+
+    #ifndef ETUDIANTS_TP
+
     /* Without demand paging */
     // Allocate a new physical page for the stack, halt if not page available
     int pp = g_physical_mem_manager->FindFreePage();
@@ -305,6 +317,7 @@ AddrSpace::StackAllocate(void) {
     memset(&(g_machine->mainMemory[translationTable->getPhysicalPage(i) *
                                    g_cfg->PageSize]),
            0x0, g_cfg->PageSize);
+
     translationTable->setAddrDisk(i, INVALID_SECTOR);
     translationTable->setBitValid(i);
     translationTable->clearBitSwap(i);
@@ -312,6 +325,16 @@ AddrSpace::StackAllocate(void) {
     translationTable->setBitWriteAllowed(i);
     translationTable->clearBitIo(i);
     /* End of code without demand paging */
+
+    #else
+
+    translationTable->clearBitValid(i);
+    translationTable->clearBitSwap(i);
+    translationTable->setBitReadAllowed(i);
+    translationTable->setBitWriteAllowed(i);
+    translationTable->clearBitIo(i);
+
+    #endif
   }
 
   int stackpointer =

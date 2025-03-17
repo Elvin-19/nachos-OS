@@ -29,6 +29,7 @@ PageFaultManager::PageFaultManager() {}
  */
 PageFaultManager::~PageFaultManager() {}
 
+# ifndef ETUDIANTS_TP
 // ExceptionType PageFault(uint64_t virtualPage)
 /*!
 //	This method is called by the Memory Management Unit when there is a
@@ -52,3 +53,38 @@ PageFaultManager::PageFault(uint64_t virtualPage) {
   exit(ERROR);
   return ((ExceptionType) 0);
 }
+
+# else
+
+ExceptionType
+PageFaultManager::PageFault(uint64_t virtualPage) {
+  DEBUG('z', (char *) "PageFault for virtual page number %i\n", virtualPage);
+  int pp = g_physical_mem_manager->FindFreePage();
+  if (pp == INVALID_PAGE) {
+    return (PAGEFAULT_EXCEPTION);
+  }
+
+  AddrSpace *addrspace = g_current_thread->GetProcessOwner()->addrspace;
+  TranslationTable *translationTable = addrspace->translationTable;
+
+  g_physical_mem_manager->SetTPREntry(pp, virtualPage, addrspace, true);
+  translationTable->setPhysicalPage(virtualPage, pp);
+
+  if (translationTable->getBitSwap(virtualPage)) {
+    // La page est dans la zone de swap
+    printf("**** Warning: page fault manager is not implemented yet\n");
+    exit(ERROR);
+  } else {
+    if (translationTable->getAddrDisk(virtualPage) != (uint32_t) INVALID_SECTOR) {
+      g_swap_manager->GetPageSwap(translationTable->getAddrDisk(virtualPage), pp);
+    } else {
+      memset(&(g_machine->mainMemory[pp * g_cfg->PageSize]), 0x0, g_cfg->PageSize);
+    }
+  }
+
+  translationTable->setBitValid(virtualPage);
+
+  return ((ExceptionType) 0);
+}
+
+# endif
