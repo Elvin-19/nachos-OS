@@ -128,8 +128,8 @@ Scheduler::SwitchTo(Thread *nextThread) {
   #ifndef ETUDIANTS_TP
   printf("**** Warning: thread actual deletion not implemented yet\n");
   #else
-  if (g_thread_to_be_destroyed == NULL) {
-    delete oldThread;
+  if (g_thread_to_be_destroyed != NULL) {
+    delete g_thread_to_be_destroyed;
     g_thread_to_be_destroyed = NULL;
   }
   #endif //ETUDIANTS_TP
