@@ -454,6 +454,8 @@ Thread::RestoreProcessorState() {
     g_machine->WriteFPRegister(i, thread_context.float_registers[i]);
   }
 
+  g_machine->mmu->translationTable = process->addrspace->translationTable;
+
   g_machine->pc = thread_context.pc;
 }
 
