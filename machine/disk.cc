@@ -134,6 +134,7 @@ Disk::ReadRequest(int sectorNumber, char *data) {
   ASSERT(!active);
 
   // Sanity check of the sector number
+  DEBUG('d', (char *) "Sector number %d\n", sectorNumber);
   ASSERT((sectorNumber >= 0) && (sectorNumber < NUM_SECTORS))
 
   DEBUG('h', (char *) "Reading from sector %d\n", sectorNumber);

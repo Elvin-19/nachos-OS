@@ -61,6 +61,7 @@ PageFaultManager::PageFault(uint64_t virtualPage) {
   DEBUG('z', (char *) "PageFault for virtual page number %i\n", virtualPage);
   int pp = g_physical_mem_manager->FindFreePage();
   if (pp == INVALID_PAGE) {
+    // Algo de remplacement de page
     return (PAGEFAULT_EXCEPTION);
   }
 
@@ -72,11 +73,15 @@ PageFaultManager::PageFault(uint64_t virtualPage) {
 
   if (translationTable->getBitSwap(virtualPage)) {
     // La page est dans la zone de swap
-    printf("**** Warning: page fault manager is not implemented yet\n");
-    exit(ERROR);
+    g_swap_manager->GetPageSwap(translationTable->getAddrDisk(virtualPage), pp);
   } else {
     if (translationTable->getAddrDisk(virtualPage) != (uint32_t) INVALID_SECTOR) {
-      g_swap_manager->GetPageSwap(translationTable->getAddrDisk(virtualPage), pp);
+      // La page est dans le fichier exécutable
+      g_current_thread->GetProcessOwner()->exec_file->ReadAt(
+        (char *) &(g_machine->mainMemory[translationTable->getPhysicalPage(
+                                             virtualPage) *
+                                         g_cfg->PageSize]),
+        g_cfg->PageSize, translationTable->getAddrDisk(virtualPage));
     } else {
       memset(&(g_machine->mainMemory[pp * g_cfg->PageSize]), 0x0, g_cfg->PageSize);
     }
