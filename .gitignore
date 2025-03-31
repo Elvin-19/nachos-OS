@@ -7,8 +7,8 @@ test/matmult
 test/shell
 test/sort
 test/halt
-test/sync
-test/test_td3
+test/test_lock
+test/test_sem
 test/sort_mmap
 
 DISK
