@@ -5,7 +5,7 @@
 #
 # To add generate a new program, just update the PROGRAMS target below
 
-PROGRAMS = halt hello shell matmult sort sync test_td3 sort_mmap
+PROGRAMS = halt hello shell matmult sort test_lock test_sem sort_mmap
 
 all: $(PROGRAMS)
 
