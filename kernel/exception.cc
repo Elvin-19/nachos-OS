@@ -328,10 +328,8 @@ ExceptionHandler(ExceptionType exceptiontype, int vaddr) {
       // Try to open the file
       OpenFile *file = g_open_file_table->Open(ch);
       if (file == NULL) {
-        printf("File %s cannot be opened\n", ch);
         g_syscall_error->SetMsg(ch, OPENFILE_ERROR);
       } else {
-        printf("File %s has been opened successfully\n", ch);
         ret = g_object_addrs->AddObject(file);
         g_syscall_error->SetMsg((char *) "", NO_ERROR);
       }

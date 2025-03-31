@@ -184,14 +184,10 @@ PhysicalMemManager::EvictPage() {
 
         if (translationTable->getBitU(virtualPage) == 0) {
           // La page n'a pas été référencée récemment
+          tpr[pp].locked = true;
           if (translationTable->getBitM(virtualPage) == 1) {
             // La page a été modifié auparavant donc il faut la save dans le swap
-            tpr[pp].locked = true;
-
-            printf("page %ld\n", pp);
-            printf("%d\n", translationTable->getAddrDisk(virtualPage));
             uint64_t newSector = g_swap_manager->PutPageSwap(translationTable->getAddrDisk(virtualPage), pp);
-            printf("%d, %d\n", translationTable->getAddrDisk(virtualPage), newSector);
 
             if (newSector == (uint64_t) INVALID_SECTOR) {
               printf("Error: No page available in the swap\n");
@@ -201,13 +197,11 @@ PhysicalMemManager::EvictPage() {
 
             translationTable->setAddrDisk(virtualPage, newSector);
             translationTable->setBitSwap(virtualPage);
-
-            tpr[pp].locked = false;
           }
-
+          
           translationTable->clearBitValid(virtualPage);
           FreePhysicalPage(pp);
-
+          
           i_clock = pp;
           return pp;
         } else {
@@ -228,9 +222,7 @@ PhysicalMemManager::EvictPage() {
 
     // Si toutes la pages sont bloquées, on met le thread en attente
     if (fullLocked) {
-      printf("**** Warning: All pages are locked, not implemented yet\n");
-      this->Print();
-      return INVALID_PAGE;
+      g_current_thread->Yield();
     }
   }
 }

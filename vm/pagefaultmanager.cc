@@ -58,22 +58,17 @@ PageFaultManager::PageFault(uint64_t virtualPage) {
 
 ExceptionType
 PageFaultManager::PageFault(uint64_t virtualPage) {
-  DEBUG('z', (char *) "PageFault for virtual page number %i\n", virtualPage);
+  DEBUG('p', (char *) "PageFault for virtual page number %i\n", virtualPage);
 
   AddrSpace *addrspace = g_current_thread->GetProcessOwner()->addrspace;
   TranslationTable *translationTable = addrspace->translationTable;
-
-  if (translationTable->getBitIo(virtualPage)) {
-    DEBUG('z', (char *) "Page already in I/O\n");
-    g_current_thread->Sleep();
-    return (NO_EXCEPTION);
-  }
 
   translationTable->setBitIo(virtualPage);
 
   int pp = g_physical_mem_manager->FindFreePage();
   if (pp == INVALID_PAGE) {
-    pp = g_physical_mem_manager->EvictPage();
+    g_physical_mem_manager->EvictPage();
+    pp = g_physical_mem_manager->FindFreePage();
     if (pp == INVALID_PAGE) {
       return (PAGEFAULT_EXCEPTION);
     }
@@ -81,12 +76,19 @@ PageFaultManager::PageFault(uint64_t virtualPage) {
 
   g_physical_mem_manager->SetTPREntry(pp, virtualPage, addrspace, true);
   translationTable->setPhysicalPage(virtualPage, pp);
-
-  if (translationTable->getBitSwap(virtualPage)) {
-    // La page est dans le swap
-    g_swap_manager->GetPageSwap(translationTable->getAddrDisk(virtualPage), pp);
-  } else {
-    if (translationTable->getAddrDisk(virtualPage) != (uint32_t) INVALID_SECTOR) {
+  
+  OpenFile *mappedFile = addrspace->findMappedFile(virtualPage * g_cfg->PageSize);
+  if (mappedFile != NULL) {
+    // La page est mappée
+    int fileOffset = translationTable->getAddrDisk(virtualPage);
+    mappedFile->ReadAt(
+      (char *) &(g_machine->mainMemory[pp * g_cfg->PageSize]),
+      g_cfg->PageSize, fileOffset);
+    } else if (translationTable->getBitSwap(virtualPage)) {
+      // La page est dans le swap
+      g_swap_manager->GetPageSwap(translationTable->getAddrDisk(virtualPage), pp);
+    } else {
+      if (translationTable->getAddrDisk(virtualPage) != (uint32_t) INVALID_SECTOR) {
       // La page est dans le fichier exécutable
       g_current_thread->GetProcessOwner()->exec_file->ReadAt(
         (char *) &(g_machine->mainMemory[translationTable->getPhysicalPage(
@@ -101,8 +103,9 @@ PageFaultManager::PageFault(uint64_t virtualPage) {
 
   g_physical_mem_manager->SetTPREntry(pp, virtualPage, addrspace, false);
   translationTable->setBitValid(virtualPage);
-  translationTable->setBitIo(virtualPage);
+  translationTable->clearBitIo(virtualPage);
 
+  DEBUG('p', (char *) "End of PageFault for virtual page number %i\n", virtualPage);
   return NO_EXCEPTION;
 }
 

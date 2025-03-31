@@ -16,11 +16,11 @@ void bubbleSort(int *array, int size) {
 }
 
 int main() {
-    OpenFileId inputFile, outputFile;
+    OpenFileId inputFile;
     int *mappedArray;
     int size = ARRAY_SIZE * sizeof(int);
 
-    inputFile = Open("input_array.txt");
+    inputFile = Open("/input_array.bin");
     if (inputFile == -1) {
         n_printf("Error: Unable to open input file.\n");
         return -1;
@@ -47,17 +47,7 @@ int main() {
     }
     n_printf("\n");
 
-    outputFile = Open("sorted_array.txt");
-    if (outputFile == -1) {
-        n_printf("Error: Unable to open output file.\n");
-        Close(inputFile);
-        return -1;
-    }
-
-    Write((char *)mappedArray, size, outputFile);
-
     Close(inputFile);
-    Close(outputFile);
 
     return 0;
 }
