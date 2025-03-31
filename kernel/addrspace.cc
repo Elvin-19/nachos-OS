@@ -212,11 +212,16 @@ AddrSpace::AddrSpace(OpenFile *exec_file, Process *p, uint64_t *err) {
 
       /* End of code without demand paging */
 
-      # else
-
-      translationTable->setAddrDisk(virt_page, elff.getShOffset(i) + pgdisk * g_cfg->PageSize);
+      #else
+  
+      if (elff.getShType(i) != SHT_NOBITS) {
+        translationTable->setAddrDisk(virt_page, elff.getShOffset(i) + pgdisk * g_cfg->PageSize);
+      } else {
+        translationTable->setAddrDisk(virt_page, INVALID_SECTOR);
+      }
+      
       translationTable->clearBitValid(virt_page);
-
+  
       #endif
     }
   }
@@ -370,6 +375,8 @@ AddrSpace::Alloc(int numPages) {
   return result;
 }
 
+# ifndef ETUDIANTS_TP
+
 //----------------------------------------------------------------------
 /** Map an open file in memory
  *
@@ -384,6 +391,58 @@ AddrSpace::Mmap(OpenFile *f, int size) {
   exit(ERROR);
 }
 
+# else
+
+uint64_t
+AddrSpace::Mmap(OpenFile *f, int size) {
+  // Nombre de pages nécessaires
+  int numPages = divRoundUp(size, g_cfg->PageSize);
+
+  // Allocation des pages
+  int basePage = this->Alloc(numPages);
+  if (basePage == INVALID_PAGE) {
+    printf("Error: Not enough virtual space to map the file\n");
+    return (uint64_t) INVALID_PAGE;
+  }
+
+  if (nb_mapped_files >= MAX_MAPPED_FILES) {
+    printf("Error: Too many mapped files\n");
+    return (uint64_t) INVALID_PAGE;
+  }
+
+  // Fichier mappé
+  s_mapped_file mappedFile;
+  mappedFile.first_address = basePage * g_cfg->PageSize;
+  mappedFile.size = size;
+  mappedFile.file = f;
+  mapped_files[nb_mapped_files] = mappedFile;
+  nb_mapped_files++;
+
+  // Translation table
+  for (int i = 0; i < numPages; i++) {
+    int virtPage = basePage + i;
+    translationTable->clearBitValid(virtPage);
+    translationTable->clearBitSwap(virtPage);
+    translationTable->setBitReadAllowed(virtPage);
+    translationTable->setBitWriteAllowed(virtPage);
+    translationTable->clearBitIo(virtPage);
+
+    // Offset total dans le fichier
+    int fileOffset = i * g_cfg->PageSize;
+    if (fileOffset < size) {
+      translationTable->setAddrDisk(virtPage, fileOffset);
+    } else {
+      translationTable->setAddrDisk(virtPage, INVALID_SECTOR);
+    }
+  }
+
+  return mappedFile.first_address;
+}
+
+# endif
+
+# ifndef ETUDIANTS_TP
+
 //----------------------------------------------------------------------
 /*! Search if the address is in a memory-mapped file
  *
@@ -397,3 +456,18 @@ AddrSpace::findMappedFile(int64_t addr) {
          "yet\n");
   exit(ERROR);
 }
+
+# else
+
+OpenFile *
+AddrSpace::findMappedFile(int64_t addr) {
+  for (const auto &mappedFile : mapped_files) {
+    if (addr >= mappedFile.first_address &&
+        addr < mappedFile.first_address + mappedFile.size) {
+      return mappedFile.file;
+    }
+  }
+  return NULL;
+}
+
+# endif

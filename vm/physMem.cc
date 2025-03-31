@@ -152,6 +152,8 @@ PhysicalMemManager::FindFreePage() {
   return page;
 }
 
+# ifndef ETUDIANTS_TP
+
 //-----------------------------------------------------------------
 // PhysicalMemManager::EvictPage
 //
@@ -163,10 +165,77 @@ PhysicalMemManager::FindFreePage() {
 //-----------------------------------------------------------------
 uint64_t
 PhysicalMemManager::EvictPage() {
-  printf("**** Warning: page replacement algorithm is not implemented yet\n");
-  exit(ERROR);
-  return (0);
 }
+
+# else
+
+uint64_t
+PhysicalMemManager::EvictPage() {
+  DEBUG('p', (char *) "EvictPage\n");
+  uint64_t start = (i_clock + 1) % g_cfg->NumPhysPages;
+
+  while (true) {
+    for (uint64_t i = 0; i < g_cfg->NumPhysPages; i++) {
+      uint64_t pp = (start + i) % g_cfg->NumPhysPages;
+
+      if (!tpr[pp].locked) {
+        TranslationTable *translationTable = tpr[pp].owner->translationTable;
+        uint64_t virtualPage = tpr[pp].virtualPage;
+
+        if (translationTable->getBitU(virtualPage) == 0) {
+          // La page n'a pas été référencée récemment
+          if (translationTable->getBitM(virtualPage) == 1) {
+            // La page a été modifié auparavant donc il faut la save dans le swap
+            tpr[pp].locked = true;
+
+            printf("page %ld\n", pp);
+            printf("%d\n", translationTable->getAddrDisk(virtualPage));
+            uint64_t newSector = g_swap_manager->PutPageSwap(translationTable->getAddrDisk(virtualPage), pp);
+            printf("%d, %d\n", translationTable->getAddrDisk(virtualPage), newSector);
+
+            if (newSector == (uint64_t) INVALID_SECTOR) {
+              printf("Error: No page available in the swap\n");
+              tpr[pp].locked = false;
+              exit(ERROR);
+            }
+
+            translationTable->setAddrDisk(virtualPage, newSector);
+            translationTable->setBitSwap(virtualPage);
+
+            tpr[pp].locked = false;
+          }
+
+          translationTable->clearBitValid(virtualPage);
+          FreePhysicalPage(pp);
+
+          i_clock = pp;
+          return pp;
+        } else {
+          // On met le bit U à 0 pour prévoir une différence entre les pages
+          translationTable->clearBitU(virtualPage);
+        }
+      }
+    }
+
+    // En arrivant ici, aucune page n'est disponible
+    bool fullLocked = true;
+    for (uint64_t i = 0; i < g_cfg->NumPhysPages; i++) {
+      if (!tpr[i].locked) {
+        fullLocked = false;
+        break;
+      }
+    }
+
+    // Si toutes la pages sont bloquées, on met le thread en attente
+    if (fullLocked) {
+      printf("**** Warning: All pages are locked, not implemented yet\n");
+      this->Print();
+      return INVALID_PAGE;
+    }
+  }
+}
+
+# endif
 
 //-----------------------------------------------------------------
 // PhysicalMemManager::Print

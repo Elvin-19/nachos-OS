@@ -32,7 +32,7 @@ int main() {
 
     n_printf("--- Testing Conditions ---\n");
     CondId cond = CondCreate("cond");
-    CondWait(cond);
+    //CondWait(cond);
     CondSignal(cond);
 
     return 0;

@@ -59,20 +59,31 @@ PageFaultManager::PageFault(uint64_t virtualPage) {
 ExceptionType
 PageFaultManager::PageFault(uint64_t virtualPage) {
   DEBUG('z', (char *) "PageFault for virtual page number %i\n", virtualPage);
-  int pp = g_physical_mem_manager->FindFreePage();
-  if (pp == INVALID_PAGE) {
-    // Algo de remplacement de page
-    return (PAGEFAULT_EXCEPTION);
-  }
 
   AddrSpace *addrspace = g_current_thread->GetProcessOwner()->addrspace;
   TranslationTable *translationTable = addrspace->translationTable;
+
+  if (translationTable->getBitIo(virtualPage)) {
+    DEBUG('z', (char *) "Page already in I/O\n");
+    g_current_thread->Sleep();
+    return (NO_EXCEPTION);
+  }
+
+  translationTable->setBitIo(virtualPage);
+
+  int pp = g_physical_mem_manager->FindFreePage();
+  if (pp == INVALID_PAGE) {
+    pp = g_physical_mem_manager->EvictPage();
+    if (pp == INVALID_PAGE) {
+      return (PAGEFAULT_EXCEPTION);
+    }
+  }
 
   g_physical_mem_manager->SetTPREntry(pp, virtualPage, addrspace, true);
   translationTable->setPhysicalPage(virtualPage, pp);
 
   if (translationTable->getBitSwap(virtualPage)) {
-    // La page est dans la zone de swap
+    // La page est dans le swap
     g_swap_manager->GetPageSwap(translationTable->getAddrDisk(virtualPage), pp);
   } else {
     if (translationTable->getAddrDisk(virtualPage) != (uint32_t) INVALID_SECTOR) {
@@ -83,13 +94,16 @@ PageFaultManager::PageFault(uint64_t virtualPage) {
                                          g_cfg->PageSize]),
         g_cfg->PageSize, translationTable->getAddrDisk(virtualPage));
     } else {
+      // La page est inexistante
       memset(&(g_machine->mainMemory[pp * g_cfg->PageSize]), 0x0, g_cfg->PageSize);
     }
   }
 
+  g_physical_mem_manager->SetTPREntry(pp, virtualPage, addrspace, false);
   translationTable->setBitValid(virtualPage);
+  translationTable->setBitIo(virtualPage);
 
-  return ((ExceptionType) 0);
+  return NO_EXCEPTION;
 }
 
 # endif
