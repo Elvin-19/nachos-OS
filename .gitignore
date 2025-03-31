@@ -9,6 +9,7 @@ test/sort
 test/halt
 test/sync
 test/test_td3
+test/sort_mmap
 
 DISK
 SWAPDISK
