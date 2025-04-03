@@ -1,0 +1,18 @@
+\section{Qualité et Optimisation}
+\label{sec:code_quality}
+
+\subsection{Qualité de Code}
+Le code source du projet respecte les conventions de programmation en C, et notamment celles imposées au cours du module. Le code est commenté dans son intégralité et la documentation peut être générée en local grâce à l'outil Doxygen.\\
+
+Le code est également peut être également grâce à l'outil CLang-Format, permettant un code uniforme. Une des règles rendant parfois le code moins lisible est l'interdiction de lignes de plus de 80 caractères. Pour éviter de coder dans un environnement trop restreint, le formatage du code est uniquement grâce à la commande \texttt{make format}.\\
+
+\subsection{Optimisation}
+Depuis le dernier assignement, la majeure optimisation a été apportée au solveur de grille. Comme expliqué dans la section Analyse et Résultats (\ref{sec:results}), le choix d'une case arbitraire pour avancer dans le backtracking a permis de réduire le temps d'exécution.\\
+
+Les fonctions internes aux fichiers ont été déclarées \texttt{static} pour optmiser la compilation.\\
+
+L'intégralité des fuites mémoires ont été corrigées à l'aide de l'outil Valgrind.\\
+
+\subsection{Tests unitaires}
+Les tests unitaires ont été réalisés avec la bibliothèque \texttt{unity} spécialement conçue pour le C. Cette bibliothèque est directement incluse dans le projet pour permettre de les lancer depuis n'importe quelle machine.\\
+Ils permettent de vérifier le bon fonctionnement des fonctions du projet, et notamment très utile après une modification majeure dans le fonctionnement d'une fonctionnalité racine au projet.\\

@@ -1,0 +1,24 @@
+\section{Génération des grilles}
+Générer une grille de Hitori aléatoirement ne se réduit pas à simplement placer des valeurs aléatoires dans une grille. Il est nécessaire de respecter les règles du jeu et de s'assurer que la grille générée peut être  réalisable par au moins une solution.\\
+Comme on peut le comprendre, on aura alors besoin du solveur pour vérifier la réalisabilité de la grille.\\
+\subsection{Génération de grille multiple}
+La génération de grille multiple se base uniquement sur le fait que la grille doit être réalisable, peut importe de le nombre de solution. Une méthode assez brute serait de générer les valeurs aléatoirement, puis si la grille n'est pas réalisable, de recommencer.\\
+Cette solution fonctionne mais elle est très peu optimisée et peut prendre un temps bien trop long pour générer une grille surtout pour des tailles plus grandes.\\
+
+L'objectif serait alors de conserver les valeurs valides de la grille et de ne recommencer que sur les valeurs invalides. Dans un premier temps, on sait qu'à l'initialisation d'une grille toutes les cases sont grises. On peut donc commencer par mettre une valeur aléatoire à chacune des ses cases grises. Ensuite pour valider les cases, on va pour chacune d'entre elles, les colorier de manière aléatoire et vérifier si la grille est consistante. Si elle ne l'est pas, on remet la case en grise.\\
+En répétant ces opérations: définir une valeur aléatoire, colorier aléatoirement et vérifier la consistance, redéfinir une couleur aléatoire pour les cases grises invalides, et ainsi de suite, on peut atteindre une grille réalisable ou quasi réalisable.\\
+
+Dans le cas ou cela ne suffit pas car malgré le fait qu'il ne reste que très peu de cases grises à la fin, il est possible que pour toutes les valeurs possibles de ces cases, la grille ne soit pas réalisable. Pour résoudre ce problème, on va devoir réinitialiser non pas la grille entère mais seulement les lignes et colonnes qui posent problème.\\ Pour détecter les cases grises qui ne se résolvent pas malgré toutes les valeurs données par l'aléatoire, un compteur d'essais est incrémenté à chaque fois et si ce compteur dépasse une certaine valeur, on réinitialise seulement les lignes et colonnes adjacentes.\\
+
+Concernant la complexité de cet algorithme, on considère déjà A le nombre d'essais après chaque réinitialisation des lignes et colonnes. Pour chaque essai A on a une complexité de $O(2n^2)$ pour la génération et la complétion en temps réel. On a donc une complexité de $O(A*2n^2)$ pour la génération de grille.\\
+
+\subsection{Génération de grille unique}
+La génération de grille unique est bien plus complexe. Il existe plusieurs théories valides pour générer une grille unique mais malgré plus tentatives, aucune implémentation n'a été concluante.\\
+
+La théorie qui est certaine de fonctionner est basée sur les heuristiques. En effet les heuristiques sont des méthodes se basant elles-mêmes sur les règles et les contraintes du jeu. On peut alors contraindre toute une grille pour ne laisser place qu'aux heuristiques et donc une seule et unique solution.\\
+En d'autres termes, une grille pouvant être résolue par des heuristiques est une grille unique. Mais une grille unique ne peut pas forcément être résolue par des heuristiques.\\
+
+Pour générer une telle grille une première solution serait de force-brute un aléatoire de la grille et si les heuristiques suffisent à la résoudre, alors on a une grille unique. L'inconvénient majeur de cette méthode est le temps de calcul car la probabilité de tomber sur une grille unique est très faible. Après quelques essais, les grilles de taille supérieur ou égale à 5x5 sont très longues à générer.\\
+
+La solution qui m'a paru la plus optimale est de faire une génération en backtracking en applicant des heuristiques. En commencant par une case aléatoire, on peut ensuite appliquer des contraintes sur les lignes et colonnes et ainsi parcourir les possibilités de manière récursive.\\
+Cette fonction de backtracking n'a pas été implémentée malgré plusieurs tentatives et des heures de réflexion.\\

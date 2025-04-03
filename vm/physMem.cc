@@ -207,7 +207,6 @@ PhysicalMemManager::EvictPage() {
           }
           
           translationTable->clearBitValid(virtualPage);
-          FreePhysicalPage(pp);
           
           i_clock = pp;
           return pp;

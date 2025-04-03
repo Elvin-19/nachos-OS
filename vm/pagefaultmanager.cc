@@ -63,12 +63,15 @@ PageFaultManager::PageFault(uint64_t virtualPage) {
   AddrSpace *addrspace = g_current_thread->GetProcessOwner()->addrspace;
   TranslationTable *translationTable = addrspace->translationTable;
 
+  if (translationTable->getBitIo(virtualPage)) {
+    g_current_thread->Yield();
+  }
+
   translationTable->setBitIo(virtualPage);
 
   int pp = g_physical_mem_manager->FindFreePage();
   if (pp == INVALID_PAGE) {
-    g_physical_mem_manager->EvictPage();
-    pp = g_physical_mem_manager->FindFreePage();
+    pp = g_physical_mem_manager->EvictPage();
     if (pp == INVALID_PAGE) {
       return (PAGEFAULT_EXCEPTION);
     }

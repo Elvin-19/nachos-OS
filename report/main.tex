@@ -1,0 +1,84 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+% Marges
+\geometry{margin=2.5cm}
+
+% Couleurs personnalisées
+\definecolor{myblue}{RGB}{50, 100, 200}
+\definecolor{mygray}{RGB}{100, 100, 100}
+\definecolor{mygreen}{RGB}{40, 167, 69}
+
+% Personnalisation des liens
+\hypersetup{
+    colorlinks=true,
+    linkcolor=myblue,
+    urlcolor=mygreen,
+    citecolor=myblue
+}
+
+% Style des titres
+\titleformat{\section}{\large\bfseries\color{myblue}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{mygreen}}{\thesubsection}{1em}{}
+
+% Style des listings de code
+\lstset{
+  language=C,                 % Langage du code
+  basicstyle=\ttfamily\small, % Style de base (taille, police)
+  keywordstyle=\color{blue},  % Couleur des mots-clés
+  commentstyle=\color{green}, % Couleur des commentaires
+  stringstyle=\color{red},    % Couleur des chaînes
+  numbers=left,               % Numérotation des lignes à gauche
+  numberstyle=\tiny,          % Style des numéros de ligne
+  frame=single                % Cadre autour du code
+  stepnumber=1,               % Fréquence de la numérotation
+  breaklines=true             % Retour à la ligne automatique
+}
+
+% En-tête et pied de page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Hitori solveur et générateur}
+\fancyhead[R]{\thepage}
+\fancyfoot[L]{Rapport de Projet}
+\fancyfoot[R]{Luca Pourceau}
+
+% Début du document
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\Huge \bfseries Solveur et Générateur de Grilles Hitori \\[0.5cm]}
+    {\Large Rapport de projet}\\[2cm]
+    {\large Luca Pourceau\\ Master CyberSécurité \\ Université Rennes 1}\\[1cm]
+    {\large \today}
+    \vfill
+    \small
+    \textbf{Résumé :} Développer un solveur ainsi qu'un générateur de grilles pour un jeu de logique tel que Hitori, est avant tout une exploration des algorithmes, des heuristiques et des solutions d'optimisation. Ce projet vise à automatiser la résolution et la création de grilles tout en respectant des contraintes spécifiques.\\
+    \vfill
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\input{sections/introduction.tex}
+\input{sections/progress.tex}
+\input{sections/consistency.tex}
+\input{sections/heuristics.tex}
+\input{sections/generator_algorithm.tex}
+\input{sections/result_analysis.tex}
+\input{sections/code_quality.tex}
+\input{sections/extras.tex}
+\input{sections/tools.tex}
+
+\end{document}

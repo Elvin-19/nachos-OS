@@ -253,16 +253,15 @@ AddrSpace::~AddrSpace() {
 
         # ifdef ETUDIANTS_TP
 
-        printf("****  Freeing page %d\n", i);
         OpenFile *mappedFile = findMappedFile(i * g_cfg->PageSize);
-        printf("****  Freeing page %d, mappedFile = %p\n", i, mappedFile);
         if (mappedFile != NULL && translationTable->getBitM(i)) {
-          // Écrire la page dans le fichier mappé
+          DEBUG('a', (char *) "Unmapping file %s\n", mappedFile->GetName());
+          int virtualPage = i;
+          int pp = translationTable->getPhysicalPage(i);
           mappedFile->WriteAt(
-              (char *) &(g_machine->mainMemory[translationTable->getPhysicalPage(i) * g_cfg->PageSize]),
-              g_cfg->PageSize, translationTable->getAddrDisk(i));
+            (char *) &(g_machine->mainMemory[pp * g_cfg->PageSize]),
+            g_cfg->PageSize, translationTable->getAddrDisk(virtualPage));
         }
-        printf("****  MappedFile saved\n");
 
         # endif
         
@@ -411,6 +410,7 @@ AddrSpace::Mmap(OpenFile *f, int size) {
 
 uint64_t
 AddrSpace::Mmap(OpenFile *f, int size) {
+  DEBUG('a', (char *) "Mmap: Mapping file %s of size %d\n", f->GetName(), size);
   // Nombre de pages nécessaires
   int numPages = divRoundUp(size, g_cfg->PageSize);
 
@@ -477,7 +477,8 @@ AddrSpace::findMappedFile(int64_t addr) {
 
 OpenFile *
 AddrSpace::findMappedFile(int64_t addr) {
-  for (const auto &mappedFile : mapped_files) {
+  //DEBUG('a', (char *) "findMappedFile: Looking for mapped file at 0x%lx\n", addr);
+  for (s_mapped_file mappedFile : mapped_files) {
     if (addr >= mappedFile.first_address &&
         addr < mappedFile.first_address + mappedFile.size) {
       return mappedFile.file;

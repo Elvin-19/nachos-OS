@@ -22,18 +22,18 @@ int main() {
 
     inputFile = Open("/input_array.bin");
     if (inputFile == -1) {
-        n_printf("Error: Unable to open input file.\n");
+        n_printf("Error: Failed open file.\n");
         return -1;
     }
 
     mappedArray = (int *)Mmap(inputFile, size);
     if (mappedArray == (int *)-1) {
-        n_printf("Error: Unable to map input file.\n");
+        n_printf("Error: Failed map file.\n");
         Close(inputFile);
         return -1;
     }
 
-    n_printf("Array before sorting:\n");
+    n_printf("Tableau de base:\n");
     for (int i = 0; i < ARRAY_SIZE; i++) {
         n_printf("%d ", mappedArray[i]);
     }
@@ -41,7 +41,7 @@ int main() {
 
     bubbleSort(mappedArray, ARRAY_SIZE);
 
-    n_printf("Array after sorting:\n");
+    n_printf("Tableau trié:\n");
     for (int i = 0; i < ARRAY_SIZE; i++) {
         n_printf("%d ", mappedArray[i]);
     }

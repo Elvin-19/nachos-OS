@@ -1,0 +1,20 @@
+\section{Consistance des Grilles}
+La détection de la consistance des grilles est un outil indispensable pour l'entièreté des fonctionnalités du projet. Il est nécessaire de vérifier qu'une grille est valide et réalisable que ce soit avant de la résoudre ou après l'avoir générée.\\
+
+La consistance d'une grille se base simplement sur les règles et les contraintes du jeu Hitori:
+\begin{enumerate}
+    \item Pas de chiffre identique sur une même ligne ou colonne.
+    \item Deux cases noires ne peuvent pas être adjacentes.
+    \item Toutes les cases blanches doivent être accessibles entre elles par des cases adjacentes.
+\end{enumerate}
+
+\subsection{Implémentation}
+L'implémentation de la consistence tient sur trois fonctions principales, une pour chaque règle.\\
+Commençons par la première règle, qui consiste à vérifier qu'il n'y a pas de chiffre identique coloriés en blanc sur une même ligne ou colonne. Pour cela on parcours la grille dans son entièreté et pour chaque case blanche on vérifie s'il n'y a pas de doublon sur cette même ligne ou colonne.\\
+
+La seconde règle est plus simple à comprendre mais un peu plus complexe à implémenter. Il s'agit de vérifier que deux cases noires ne sont pas adjacentes. Pour cela on parcours la grille et pour chaque case noire, on appelle une fonction auxiliaire permettant de récupérer les couleurs adjacentes, pour ensuite vérifier si une case noire est présente parmi ces couleurs.\\
+
+La troisième règle est la plus complexe à implémenter. Il s'agit de vérifier que toutes les cases blanches sont accessibles entre elles par des cases adjacentes. Une méthode simple pour vérifier cela est de parcourir la grille en partant d'une case blanche et de marquer récursivement toutes les cases blanches accessibles. Si à la fin de ce parcours, toutes les cases blanches ont été marquées, alors la grille est consistante.\\
+Pour marquer les cases, la valeur 0 est utilisée car elle n'est pas possible dans le jeu.\\
+
+Enfin, une grille est consistante si ces trois règles sont respectées. Nous pouvons également vérifier qu'une grille est complète et valide, en s'assurant que toutes les cases sont coloriées et que la grille est consistante.\\
