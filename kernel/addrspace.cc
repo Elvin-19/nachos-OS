@@ -250,6 +250,22 @@ AddrSpace::~AddrSpace() {
 
       // If it is in physical memory, free the physical page
       if (translationTable->getBitValid(i)) {
+
+        # ifdef ETUDIANTS_TP
+
+        printf("****  Freeing page %d\n", i);
+        OpenFile *mappedFile = findMappedFile(i * g_cfg->PageSize);
+        printf("****  Freeing page %d, mappedFile = %p\n", i, mappedFile);
+        if (mappedFile != NULL && translationTable->getBitM(i)) {
+          // Écrire la page dans le fichier mappé
+          mappedFile->WriteAt(
+              (char *) &(g_machine->mainMemory[translationTable->getPhysicalPage(i) * g_cfg->PageSize]),
+              g_cfg->PageSize, translationTable->getAddrDisk(i));
+        }
+        printf("****  MappedFile saved\n");
+
+        # endif
+        
         g_physical_mem_manager->FreePhysicalPage(
             translationTable->getPhysicalPage(i));
       }

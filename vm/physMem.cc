@@ -187,16 +187,23 @@ PhysicalMemManager::EvictPage() {
           tpr[pp].locked = true;
           if (translationTable->getBitM(virtualPage) == 1) {
             // La page a été modifié auparavant donc il faut la save dans le swap
-            uint64_t newSector = g_swap_manager->PutPageSwap(translationTable->getAddrDisk(virtualPage), pp);
-
-            if (newSector == (uint64_t) INVALID_SECTOR) {
-              printf("Error: No page available in the swap\n");
-              tpr[pp].locked = false;
-              exit(ERROR);
+            OpenFile *mappedFile = tpr[pp].owner->findMappedFile(virtualPage * g_cfg->PageSize);
+            if (mappedFile != NULL) {
+              // Écrire la page dans le fichier mappé
+              mappedFile->WriteAt(
+                  (char *) &(g_machine->mainMemory[pp * g_cfg->PageSize]),
+                  g_cfg->PageSize, translationTable->getAddrDisk(virtualPage));
+            } else {
+              // La page appartient au swap
+              uint64_t newSector = g_swap_manager->PutPageSwap(translationTable->getAddrDisk(virtualPage), pp);
+              if (newSector == (uint64_t) INVALID_SECTOR) {
+                printf("Error: No page available in the swap\n");
+                tpr[pp].locked = false;
+                exit(ERROR);
+              }
+              translationTable->setAddrDisk(virtualPage, newSector);
+              translationTable->setBitSwap(virtualPage);
             }
-
-            translationTable->setAddrDisk(virtualPage, newSector);
-            translationTable->setBitSwap(virtualPage);
           }
           
           translationTable->clearBitValid(virtualPage);
