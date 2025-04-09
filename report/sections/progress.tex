@@ -1,30 +1,31 @@
-\section{Progression du Projet}
-Depuis le début du projet, plusieurs fonctionnalités ont été implémentées avec succès, tandis que d'autres sont encore en cours de développement. Voici un aperçu de l'état final du projet:
+\section{Progression et Implémentation}
+
+Depuis le début du projet, plusieurs fonctionnalités ont été implémentées avec succès, tandis que d'autres sont encore en cours de développement. Voici un état d'avancement détaillé du projet.
 
 \subsection{Rappel de l'avancée au dernier TP}
 
 \subsubsection{Ordonnancement et synchronisation}
 
-Tous les outils de synchronisations basiques (sémaphores, verrous et variables de conditions) ont été implémentés avec succès. Nous avons aussi le pris le temps d'implémenter la primitive bonus TryP.\\
+Tous les outils de synchronisation basiques (sémaphores, verrous et variables de condition) ont été implémentés avec succès. Nous avons également pris le temps d'implémenter la primitive bonus \texttt{TryP}.\\
 
-Ces fonctionnalités n'étaient pas spécialement dur à implémenter en elles-mêmes, mais c'est l'apprentissage du fonctionnement de nachos en parrallèle qui nous a ralenti dans la progression.\\
+Bien que ces fonctionnalités ne soient pas particulièrement complexes à coder en elles-mêmes, l'apprentissage du fonctionnement de Nachos en parallèle a ralenti notre progression. Cette phase nous a néanmoins permis de mieux comprendre l'architecture globale du système.
 
-\subsubsection{Gestion de mémoire virtuelle et de ﬁchiers mappés}
-Lors du dernier TP, la plupart des fonctionnalités étaient implémentées, mais certaines avec des bugs.\\
-Fonctionnalités manquantes:
-\begin{itemize}
-    \item Gestion des fichiers mappés dans EvictPage
-    \item Destruction des fichiers mappés dans le destructeur de la classe AddrSpace
-\end{itemize}
+\subsubsection{Pagination et fichiers mappés}
 
-Bugs connus:
-\begin{itemize}
-    \item EvictPage et PageFault Manager: Mauvais swap et restoration des page
-\end{itemize}
-
+Lors du dernier TP, nous avions commencé l'implémentation des fichiers mappés dans le \texttt{PageFaultManager}. Il restait alors à gérer leur prise en compte dans \texttt{EvictPage} ainsi que leur destruction dans \texttt{AddrSpace}.
 
 \subsection{Progression actuelle}
-Les fonctionnalités des fichiers mappés sont aujourd'hui toutes fonctionnelles à l'exception de la destruction dans le destructeur de la classe AddrSpace. Un segfault apparait lorsque l'on essaye de sauvegarder le fichier mappé (avec WriteAt).\\
 
-Concernant EvictPage et PageFault Manager, ils sont plus fonctionnels que la denière fois, mais pas totalement puisque des bugs persistent lors du multi-threading.\\
-Certains des tests utilisant plusieurs thread fonctionnent correctement, avec n'importe quel nombre de page physiques, d'autres fonctionnent uniquement avec un nombre de page plus élevé que le nombre de page physique, et d'autres ne fonctionnent pas du tout.\\
+À ce jour, l'intégralité des fonctionnalités de pagination est implémentée, bien que quelques bugs subsistent et nécessitent encore des corrections.
+
+\subsubsection{Fichiers mappés}
+
+Pour les fichiers mappés, l'essentiel du travail a consisté à sauvegarder les données dans le fichier en utilisant \texttt{WriteAt}, que ce soit lors du remplacement de page ou dans le destructeur de \texttt{AddrSpace}.\\
+
+La principale difficulté a été de renseigner correctement les adresses de lecture et d'écriture en mémoire et dans le fichier (\texttt{ReadAt} et \texttt{WriteAt}). Ce travail nous a malgré tout permis de mieux comprendre ces mécanismes en profondeur, ce qui nous à été d'une grande aide dans un autre module de notre formation (ISOS).\\
+
+\subsubsection{Correction de \texttt{EvictPage} et \texttt{PageFaultManager}}
+
+Plusieurs problèmes ont été identifiés et sont désormais partiellement corrigés. Tout d'abord, une mauvaise gestion des verrous et des bits d'IO entraînait des conflits d'accès aux pages entre threads et processus.\\
+
+De plus, \texttt{EvictPage} renvoyait une page qui venait d'être libérée par \texttt{FreePhysicalPage}, ce qui causait également des conflits, car la page physique libérée était immédiatement remise dans la liste des pages disponibles. Cette mauvaise gestion pouvait ainsi mener à des accès concurrents non contrôlés.

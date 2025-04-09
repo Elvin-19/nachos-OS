@@ -1,10 +1,28 @@
-\section{Tests}
+\section{Résultats et Tests}
+
 \subsection{Ordonnancement et synchronisation}
 
-Pour tester l'ordonnancement et la synchronisation, nous avons implémenté trois programmes de tests, inspirés du travail réalisé en TD. Chacun de ses programmes permet de tester un des outils de synchronisation implémenté (sémaphores, verrous et variables de condition). À cela s'ajoute un programme permettant de tester très basiquement la primitive bonus TryP.\\
-Comme mentionnés précédemments, ces test sont aujourd'hui assez instable car ils dépendent du nombre de page utilisé.
+Pour tester l'ordonnancement et la synchronisation, nous avons implémenté trois programmes de test inspirés du travail réalisé en TD. Chacun d'eux permet de vérifier le bon fonctionnement des outils de synchronisation implémentés (sémaphores, verrous et variables de condition). À cela s'ajoute un programme permettant de tester la primitive bonus \texttt{TryP}.\\
+
+Comme mentionné précédemment, ces tests sont aujourd'hui relativement instables, car ils dépendent du nombre de pages physiques disponibles.
+
 \begin{itemize}
-    \item les programmes test\_sem et test\_tryP fonctionnent avec n'importe quel nombre de page physique.
-    \item le programme test\_lock fonctionne avec au minimum 40 pages physiques.
-    \item le programme test\_cond ne fonctionne pas qu'importe le nombre de page physique.
+    \item Les programmes \texttt{test\_sem} et \texttt{test\_tryP} permettent de tester les sémaphores à compteurs.
+    \item Le programme \texttt{test\_lock} permet de tester les verrous pour des sections critiques.
+    \item Le programme \texttt{test\_cond} permet de tester l'implémentation des variables de condition avec un shéma de rendez-vous.
 \end{itemize}
+
+\subsection{Pagination et fichiers mappés}
+
+\subsubsection{Pagination}
+
+Les résultats obtenus pour la pagination sont globalement satisfaisants.  
+Par exemple, en exécutant le programme \texttt{shell}, nous pouvons lancer plusieurs fois les différentes commandes de tri, et ce, avec n'importe quel nombre de pages physiques, y compris avec une seule page disponible.\\
+
+Cependant, des bugs persistent dans un contexte multithread. Ce constat est d'autant plus contradictoire que le \texttt{shell} fonctionne parfaitement. Ces bugs se manifestent sous forme d'erreurs de traduction d'adresses (adresses non mappées) ou d'instructions de code inconnues. Après de nombreux tests, nous avons observé que ces erreurs surviennent systématiquement lorsqu'au moins deux threads sont créés successivement.
+
+Les programmes de tests \texttt{test\_lock} et \texttt{test\_cond} sont également affectés par ces erreurs car ils créent plusieurs threads. En revanche, le programme \texttt{test\_lock} fonctionne parfaitemenent si assez de pages physiques sont disponibles (testé avec 10 pages).\\
+
+\subsubsection{Fichiers mappés}
+
+Comme indiqué dans le sujet du TP, nous avons mis en place un test de tri basé sur un fichier mappé (au format binaire). Le test prouve que l'implémentation fonctionne, mais un \texttt{SEGFAULT} se produit lors de la destruction de l'espace d'adressage, malgré l'utilisation des mêmes adresses pour le remplacement de page et la gestion des défauts de page (\texttt{PageFaultManager}).\\

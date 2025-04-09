@@ -1,8 +1,0 @@
-\section{Implémentation}
-\subsection{Correction de EvictPage et PageFault Manager}
-
-Plusieurs problèmes étaient présents dans la gestion de EvictPage et PageFault Manager.\\
-
-Le premier était que la page choisie pour être remplacée était libérée pour ensuite être récupérer dans le PageFault Manager avec FindFreePage. Mais cela causait des vols de pages entre les processus puisque la page était donc dans le tableau des pages libres.\\
-
-Egalement concernant la gestion de multiples processus et threads, la page qui était en cours de remplacement pouvait être utilisée par un autre thread à cause d'une mauvaise gestion du lock sur la page. Pour corriger cela, il a fallu locker la page avec SetTPREntry dès le début de Evict
