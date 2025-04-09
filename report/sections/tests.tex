@@ -1,0 +1,10 @@
+\section{Tests}
+\subsection{Ordonnancement et synchronisation}
+
+Pour tester l'ordonnancement et la synchronisation, nous avons implémenté trois programmes de tests, inspirés du travail réalisé en TD. Chacun de ses programmes permet de tester un des outils de synchronisation implémenté (sémaphores, verrous et variables de condition). À cela s'ajoute un programme permettant de tester très basiquement la primitive bonus TryP.\\
+Comme mentionnés précédemments, ces test sont aujourd'hui assez instable car ils dépendent du nombre de page utilisé.
+\begin{itemize}
+    \item les programmes test\_sem et test\_tryP fonctionnent avec n'importe quel nombre de page physique.
+    \item le programme test\_lock fonctionne avec au minimum 40 pages physiques.
+    \item le programme test\_cond ne fonctionne pas qu'importe le nombre de page physique.
+\end{itemize}

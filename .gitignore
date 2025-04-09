@@ -11,7 +11,7 @@ test/test_lock
 test/test_sem
 test/test_cond
 test/sort_mmap
-
+test/test_tryP
 DISK
 SWAPDISK
 

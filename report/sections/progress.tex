@@ -2,6 +2,14 @@
 Depuis le début du projet, plusieurs fonctionnalités ont été implémentées avec succès, tandis que d'autres sont encore en cours de développement. Voici un aperçu de l'état final du projet:
 
 \subsection{Rappel de l'avancée au dernier TP}
+
+\subsubsection{Ordonnancement et synchronisation}
+
+Tous les outils de synchronisations basiques (sémaphores, verrous et variables de conditions) ont été implémentés avec succès. Nous avons aussi le pris le temps d'implémenter la primitive bonus TryP.\\
+
+Ces fonctionnalités n'étaient pas spécialement dur à implémenter en elles-mêmes, mais c'est l'apprentissage du fonctionnement de nachos en parrallèle qui nous a ralenti dans la progression.\\
+
+\subsubsection{Gestion de mémoire virtuelle et de ﬁchiers mappés}
 Lors du dernier TP, la plupart des fonctionnalités étaient implémentées, mais certaines avec des bugs.\\
 Fonctionnalités manquantes:
 \begin{itemize}
@@ -16,7 +24,7 @@ Bugs connus:
 
 
 \subsection{Progression actuelle}
-Les fonctionnalités des fichiers mappés sont aujourd'hui toutes fonctionnelles à l'exeption de la destruction dans le destructeur de la classe AddrSpace. Un segfault apparait lorsque l'on essaye de sauvegarder le fichier mappé (avec WriteAt).\\
+Les fonctionnalités des fichiers mappés sont aujourd'hui toutes fonctionnelles à l'exception de la destruction dans le destructeur de la classe AddrSpace. Un segfault apparait lorsque l'on essaye de sauvegarder le fichier mappé (avec WriteAt).\\
 
-Concernant EvictPage et PageFault Manager, ils sont plus fonctionnelles que la denière fois, mais pas totalement puisque des bugs persistent lors du multi-threading.\\
+Concernant EvictPage et PageFault Manager, ils sont plus fonctionnels que la denière fois, mais pas totalement puisque des bugs persistent lors du multi-threading.\\
 Certains des tests utilisant plusieurs thread fonctionnent correctement, avec n'importe quel nombre de page physiques, d'autres fonctionnent uniquement avec un nombre de page plus élevé que le nombre de page physique, et d'autres ne fonctionnent pas du tout.\\

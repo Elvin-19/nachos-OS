@@ -5,7 +5,7 @@
 #
 # To add generate a new program, just update the PROGRAMS target below
 
-PROGRAMS = halt hello shell matmult sort test_lock test_sem sort_mmap test_cond
+PROGRAMS = halt hello shell matmult sort test_lock test_sem sort_mmap test_cond test_tryP
 
 all: $(PROGRAMS)
 
